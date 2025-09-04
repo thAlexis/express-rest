@@ -5,7 +5,7 @@ const connection = await mysql.createConnection({
   port: process.env.DB_PORT,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.db_NAME,
+  database: process.env.DB_NAME,
 });
 
 // connection.connect((err) => {

@@ -19,7 +19,7 @@ const save = async (personne) => {
       personne.age,
     ]);
     personne.id = resultat[0].insertId;
-    return personne;
+    return personne.id;
   } catch (error) {
     console.log(error);
     return null;
@@ -50,6 +50,7 @@ const update = async (personne) => {
   }
   return null;
 };
+
 const findById = async (id) => {
   const SELECT = "SELECT * FROM personnes WHERE id=?";
   try {

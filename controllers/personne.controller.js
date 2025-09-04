@@ -20,32 +20,80 @@ const personneSchema = yup.object().shape({
   age: yup.number().required().positive(),
 });
 
-const show = async (req, res, next) => {
+const showAll = async (req, res, next) => {
   const personnes = await personneRepository.findAll();
-  if (personnes) {
-  } else {
-  }
+  return res.status(200).json(personnes);
 };
+
+const showOne = async (req, res, next) => {
+  const id = req.params.id;
+  const personne = await personneRepository.findById(id);
+  if (personne) {
+    return res.status(200).json(personne);
+  }
+  return res.sendStatus(404);
+};
+
 const add = async (req, res, next) => {
   personneSchema
     .validate(req.body, { abortEarly: false })
     .then(async () => {
-      req.session.firstname = req.body.prenom;
-      const p = await personneRepository.save(req.body);
-      if (p == null) {
-        const personnes = await personneRepository.findAll();
-      } else {
-        console.log(p);
+      console.log(req.body);
+      const pId = await personneRepository.save(req.body);
+      console.log(pId);
+      if (pId) {
+        const personne = await personneRepository.findById(pId);
+        return res.status(201).json(personne);
       }
+      return res.sendStatus(500);
     })
     .catch(async (err) => {
       console.log(err);
-      const personnes = await personneRepository.findAll();
     });
 };
-const remove = async (req, res, next) => {
-  const id = req.params.id;
-  await personneRepository.deleteById(id);
+
+// const update = async (req, res, next) => {
+//   if (req.body.id == req.params.id) {
+//     personneSchema.validate(req.body, { abortEarly: false }).then(async () => {
+//       const modifiedPersonne = await personneRepository.update(req.body);
+//       if (modifiedPersonne) {
+//         return res.status(202).json(modifiedPersonne);
+//       } else {
+//         return res.sendStatus(404);
+//       }
+//     });
+//   } else {
+//     return res.sendStatus(400);
+//   }
+// };
+
+const update = async (req, res, next) => {
+  if (req.params.id != req.body.id) {
+    return res.sendStatus(400);
+  }
+  if (!(await personneRepository.findById(req.params.id))) {
+    return res.sendStatus(404);
+  }
+  personneSchema
+    .validate(req.body, { abortEarly: false })
+    .then(async () => {
+      await personneRepository.update(req.body);
+      return res.status(202).json(req.body);
+    })
+    .catch(async (err) => {
+      console.log(err);
+      return res.sendStatus(500);
+    });
 };
 
-export default { show, add, remove };
+const remove = async (req, res, next) => {
+  const id = req.params.id;
+  const personne = await personneRepository.findById(id);
+  if (personne) {
+    await personneRepository.deleteById(id);
+    return res.sendStatus(204);
+  }
+  return res.sendStatus(404);
+};
+
+export default { showAll, showOne, add, remove, update };
